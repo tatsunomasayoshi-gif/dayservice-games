@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>しりとりロシアンルーレット</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'ヒラギノ明朝 Pro', 'Hiragino Mincho Pro', 'MS P明朝', 'MS PMincho', serif;
+            background-color: #f4ead5;
+            background-image: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 35px,
+                    rgba(139, 69, 19, 0.03) 35px,
+                    rgba(139, 69, 19, 0.03) 70px
+                );
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: radial-gradient(circle, rgba(139, 69, 19, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border: 8px double #8b4513;
+            border-radius: 10px;
+            padding: 40px;
+            max-width: 1000px;
+            width: 100%;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.3),
+                inset 0 0 20px rgba(139, 69, 19, 0.05);
+            position: relative;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 2px solid #d4a574;
+            border-radius: 5px;
+            pointer-events: none;
+        }
+
+        .back-button {
+            background: #8b4513;
+            color: #f4ead5;
+            border: 3px solid #5d4037;
+            border-radius: 10px;
+            padding: 12px 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .back-button:hover {
+            background: #5d4037;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .shiritori-content {
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #5d4037;
+        }
+
+        .timer-select {
+            margin: 25px 0;
+        }
+
+        .timer-select button {
+            background: linear-gradient(135deg, #8b4513 0%, #6d4c41 100%);
+            color: #f4ead5;
+            border: 3px solid #5d4037;
+            border-radius: 10px;
+            padding: 15px 35px;
+            font-size: 1.4em;
+            margin: 0 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .timer-select button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .timer-select button.selected {
+            background: linear-gradient(135deg, #d4a574 0%, #c49563 100%);
+            border-color: #8b6f47;
+            color: #5d4037;
+            box-shadow: 0 0 20px rgba(212, 165, 116, 0.6);
+        }
+
+        .battlefield {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 40px 0;
+            min-height: 280px;
+            position: relative;
+        }
+
+        .team-area {
+            flex: 1;
+            padding: 35px;
+            font-size: 2.8em;
+            font-weight: bold;
+            border-radius: 10px;
+            min-height: 230px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid;
+        }
+
+        .team-a {
+            background: linear-gradient(135deg, #8b4513 0%, #6d4c41 100%);
+            color: #f4ead5;
+            border-color: #5d4037;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .team-b {
+            background: linear-gradient(135deg, #c49563 0%, #a67c52 100%);
+            color: #5d4037;
+            border-color: #8b6f47;
+            box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .centerline {
+            width: 4px;
+            height: 230px;
+            background: #8b4513;
+            margin: 0 15px;
+            box-shadow: 0 0 10px rgba(139, 69, 19, 0.5);
+        }
+
+        .bomb-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .bomb-container.move-left {
+            transform: translate(-350px, -50%);
+        }
+
+        .bomb-container.move-right {
+            transform: translate(250px, -50%);
+        }
+
+        .bomb {
+            font-size: 7em;
+            animation: shake 0.5s infinite;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+        }
+
+        .timer-display {
+            font-size: 2.8em;
+            font-weight: bold;
+            color: #8b4513;
+            margin-top: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(3); opacity: 0.5; }
+            100% { transform: scale(5); opacity: 0; }
+        }
+
+        .bomb.explode {
+            animation: explode 1s ease-out;
+        }
+
+        .move-buttons {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .move-btn {
+            background: linear-gradient(135deg, #c49563 0%, #a67c52 100%);
+            color: #5d4037;
+            border: 3px solid #8b6f47;
+            border-radius: 10px;
+            padding: 25px 50px;
+            font-size: 1.8em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            font-family: inherit;
+            font-weight: bold;
+        }
+
+        .move-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #d4a574 0%, #c49563 100%);
+        }
+
+        .move-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+            color: #888;
+            border-color: #999;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, #8b4513 0%, #6d4c41 100%);
+            color: #f4ead5;
+            border: 3px solid #5d4037;
+            border-radius: 10px;
+            padding: 20px 40px;
+            font-size: 1.6em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            font-family: inherit;
+            margin-top: 25px;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .team-area { font-size: 2em; }
+            .bomb { font-size: 5em; }
+            .move-btn { font-size: 1.4em; padding: 20px 35px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="back-button" onclick="window.location.href='index.html'">← メニューに戻る</button>
+        <div class="shiritori-content">
+            <h2>⏱️ タイマー設定</h2>
+            <div class="timer-select">
+                <button onclick="setTimer(10)">10秒</button>
+                <button onclick="setTimer(7)">7秒</button>
+                <button onclick="setTimer(5)" class="selected">5秒</button>
+            </div>
+            <div class="battlefield">
+                <div class="team-area team-a">Aチーム</div>
+                <div class="centerline"></div>
+                <div class="team-area team-b">Bチーム</div>
+                <div class="bomb-container" id="bomb-container">
+                    <div class="bomb" id="bomb">💣</div>
+                    <div class="timer-display" id="timer-display">5</div>
+                </div>
+            </div>
+            <div class="move-buttons">
+                <button class="move-btn" onclick="moveBomb('A')">← Aチームへ</button>
+                <button class="move-btn" onclick="moveBomb('B')">Bチームへ →</button>
+            </div>
+            <button class="control-btn" onclick="resetShiritori()">リセット</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedTimer = 5;
+        let timerInterval = null;
+        let currentTime = selectedTimer;
+        let bombPosition = 'center';
+
+        function setTimer(seconds) {
+            selectedTimer = seconds;
+            document.querySelectorAll('.timer-select button').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            currentTime = selectedTimer;
+            document.getElementById('timer-display').textContent = currentTime;
+        }
+
+        function moveBomb(team) {
+            const container = document.getElementById('bomb-container');
+            const bombEl = document.getElementById('bomb');
+            
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            currentTime = selectedTimer;
+            document.getElementById('timer-display').textContent = currentTime;
+            
+            container.classList.remove('move-left', 'move-right');
+            if (team === 'A') {
+                container.classList.add('move-left');
+                bombPosition = 'A';
+            } else {
+                container.classList.add('move-right');
+                bombPosition = 'B';
+            }
+            
+            timerInterval = setInterval(() => {
+                currentTime--;
+                document.getElementById('timer-display').textContent = currentTime;
+                
+                if (currentTime <= 0) {
+                    clearInterval(timerInterval);
+                    bombEl.textContent = '💥';
+                    bombEl.classList.add('explode');
+                    
+                    setTimeout(() => {
+                        alert(`${team}チームの負けです！💥`);
+                        resetShiritori();
+                    }, 1000);
+                }
+            }, 1000);
+        }
+
+        function resetShiritori() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            const container = document.getElementById('bomb-container');
+            const bombEl = document.getElementById('bomb');
+            
+            container.classList.remove('move-left', 'move-right');
+            bombEl.classList.remove('explode');
+            bombEl.textContent = '💣';
+            
+            currentTime = selectedTimer;
+            document.getElementById('timer-display').textContent = currentTime;
+            bombPosition = 'center';
+        }
+
+        window.onload = function() {
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function(event) {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    event.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+        };
+    </script>
+</body>
+</html>

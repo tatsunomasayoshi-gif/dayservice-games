@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>レクレーションゲーム集</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'ヒラギノ明朝 Pro', 'Hiragino Mincho Pro', 'MS P明朝', 'MS PMincho', serif;
+            background-color: #f4ead5;
+            background-image: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 35px,
+                    rgba(139, 69, 19, 0.03) 35px,
+                    rgba(139, 69, 19, 0.03) 70px
+                );
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: radial-gradient(circle, rgba(139, 69, 19, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border: 8px double #8b4513;
+            border-radius: 10px;
+            padding: 50px 40px;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.3),
+                inset 0 0 20px rgba(139, 69, 19, 0.05);
+            position: relative;
+            z-index: 1;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 2px solid #d4a574;
+            border-radius: 5px;
+            pointer-events: none;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            color: #5d4037;
+            text-shadow: 
+                2px 2px 0 #d4a574,
+                4px 4px 8px rgba(0, 0, 0, 0.2);
+            letter-spacing: 0.1em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            color: #795548;
+            letter-spacing: 0.2em;
+            margin-top: 10px;
+        }
+
+        .ornament {
+            width: 200px;
+            height: 3px;
+            background: linear-gradient(to right, transparent, #8b4513, transparent);
+            margin: 20px auto;
+        }
+
+        .description {
+            text-align: center;
+            font-size: 1.2em;
+            color: #6d4c41;
+            line-height: 2;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(212, 165, 116, 0.1);
+            border-left: 4px solid #8b4513;
+            border-right: 4px solid #8b4513;
+        }
+
+        .game-list {
+            display: grid;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, #f5e6d3 0%, #e8d4b8 100%);
+            border: 6px solid #8b4513;
+            border-radius: 15px;
+            padding: 35px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.4s ease;
+            box-shadow: 
+                0 5px 15px rgba(0, 0, 0, 0.2),
+                inset 0 0 20px rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 2px dashed #a67c52;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 
+                0 15px 40px rgba(139, 69, 19, 0.4),
+                inset 0 0 30px rgba(255, 255, 255, 0.7);
+            background: linear-gradient(135deg, #fff8e7 0%, #f5e6d3 100%);
+        }
+
+        .game-card:active {
+            transform: translateY(-4px) scale(1.01);
+        }
+
+        .game-number {
+            display: inline-block;
+            background: #5d4037;
+            color: #f4ead5;
+            font-size: 1.8em;
+            font-weight: bold;
+            width: 60px;
+            height: 60px;
+            line-height: 60px;
+            text-align: center;
+            border-radius: 50%;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            border: 3px solid #d4a574;
+        }
+
+        .game-title {
+            font-size: 2.5em;
+            color: #5d4037;
+            margin-bottom: 15px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        .game-desc {
+            font-size: 1.3em;
+            color: #6d4c41;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .game-tag {
+            display: inline-block;
+            background: #8b4513;
+            color: #f4ead5;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 1.1em;
+            margin: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 3px double #8b4513;
+            color: #795548;
+            font-size: 1.1em;
+        }
+
+        .corner-ornament {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 3px solid #8b4513;
+        }
+
+        .corner-ornament.top-left {
+            top: 25px;
+            left: 25px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .corner-ornament.top-right {
+            top: 25px;
+            right: 25px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .corner-ornament.bottom-left {
+            bottom: 25px;
+            left: 25px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .corner-ornament.bottom-right {
+            bottom: 25px;
+            right: 25px;
+            border-left: none;
+            border-top: none;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5em; }
+            .game-title { font-size: 2em; }
+            .game-desc { font-size: 1.1em; }
+            .container { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="corner-ornament top-left"></div>
+        <div class="corner-ornament top-right"></div>
+        <div class="corner-ornament bottom-left"></div>
+        <div class="corner-ornament bottom-right"></div>
+
+        <header>
+            <h1>レクレーションゲーム集</h1>
+            <div class="ornament"></div>
+            <p class="subtitle">〜 懐かしき遊びの時間 〜</p>
+        </header>
+
+        <div class="description">
+            デイサービスでご利用いただける<br>
+            楽しいレクレーションゲームを集めました。<br>
+            スマートフォンやタブレットでお気軽にご利用ください。
+        </div>
+
+        <div class="game-list">
+            <a href="game1.html" class="game-card">
+                <div class="game-number">壱</div>
+                <div class="game-title">📍 県庁所在地クイズ</div>
+                <div class="game-desc">
+                    47都道府県の県庁所在地を当てるクイズです。<br>
+                    AチームとBチームで交互に挑戦！<br>
+                    懐かしい地名で頭の体操をしましょう。
+                </div>
+                <span class="game-tag">対抗戦</span>
+                <span class="game-tag">記憶力</span>
+            </a>
+
+            <a href="game2.html" class="game-card">
+                <div class="game-number">弐</div>
+                <div class="game-title">💣 しりとりロシアンルーレット</div>
+                <div class="game-desc">
+                    しりとりで爆弾を相手チームへ送るゲーム。<br>
+                    タイマーが0になる前に答えましょう！<br>
+                    ドキドキのスリルを楽しめます。
+                </div>
+                <span class="game-tag">対抗戦</span>
+                <span class="game-tag">瞬発力</span>
+            </a>
+
+            <a href="game3.html" class="game-card">
+                <div class="game-number">参</div>
+                <div class="game-title">👏 3の倍数で手を叩け！</div>
+                <div class="game-desc">
+                    1から200までの数字がランダムに表示されます。<br>
+                    3の倍数の時だけ手を叩きましょう！<br>
+                    全員で楽しめる定番ゲームです。
+                </div>
+                <span class="game-tag">全員参加</span>
+                <span class="game-tag">反射神経</span>
+            </a>
+        </div>
+
+        <footer>
+            <div class="ornament" style="margin-bottom: 20px;"></div>
+            <p>みんなで楽しく、心も体も元気に</p>
+            <p style="margin-top: 10px; font-size: 0.9em; color: #a67c52;">
+                © 2024 レクレーションゲーム集
+            </p>
+        </footer>
+    </div>
+</body>
+</html>
